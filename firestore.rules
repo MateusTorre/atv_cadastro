@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada feiticeiro só lê, cria, altera e exclui as próprias missões.
+    match /missoes/{missaoId} {
+      allow read, delete: if request.auth != null
+                          && resource.data.usuarioId == request.auth.uid;
+
+      allow create: if request.auth != null
+                    && request.resource.data.usuarioId == request.auth.uid;
+
+      allow update: if request.auth != null
+                    && resource.data.usuarioId == request.auth.uid
+                    && request.resource.data.usuarioId == request.auth.uid;
+    }
+  }
+}
